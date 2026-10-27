@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ML Mock Exams</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..800&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
+<style>
+/* Concept: a machine-scored answer sheet on graph paper. The form is printed in OMR blue, with
+   black registration squares and timing marks; the student's marks are graphite pencil and
+   grading is red pen. Deliberately light in every system theme: it is paper.
+   One left-aligned sheet per view. */
+:root {
+  --desk: #e8ecf0;
+  --grid: #d8e0e8;
+  --paper: #ffffff;
+  --print: #1d4f91;
+  --print-faint: #cfdcec;
+  --print-wash: #eef3fa;
+  --graphite: #1f2125;
+  --graphite-soft: #596170;
+  --redpen: #d12c25;
+  --shadow: #1f212526;
+  --f-form: "Libre Franklin", "Franklin Gothic Medium", "Arial", system-ui, sans-serif;
+  --f-read: "Literata", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--graphite); font: 400 16px/1.5 var(--f-form);
+  background-color: var(--desk);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+main {
+  max-width: 820px; margin: 0 auto; display: grid; gap: 28px;
+  padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main.has-dock { padding-bottom: 150px; }
+p { margin: 0; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible, textarea:focus-visible, .write:focus-visible { outline: 2px solid var(--print); outline-offset: 2px; }
+
+/* masthead */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 28px; border-bottom: 1px solid var(--print-faint); }
+.course { background: none; border: 0; padding: 0 0 12px; cursor: pointer; text-align: left; display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+.course b { font-size: 18px; font-weight: 700; color: var(--print); }
+.course span { color: var(--graphite-soft); }
+.tabs { display: flex; gap: 24px; }
+.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0 0 10px; font-weight: 600; color: var(--graphite-soft); cursor: pointer; }
+.tabs button:hover { color: var(--graphite); }
+.tabs button[aria-current="page"] { color: var(--graphite); border-bottom-color: var(--print); }
+
+.intro { display: grid; gap: 10px; }
+h1 { font: 800 clamp(36px, 6.5vw, 52px)/1.02 var(--f-form); letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+.lede { font: 400 18px/1.6 var(--f-read); color: var(--graphite-soft); max-width: 58ch; }
+
+/* paper */
+.sheet { background: var(--paper); border: 1px solid var(--print-faint); border-radius: 2px; box-shadow: 0 1px 2px var(--shadow), 0 16px 30px -22px var(--shadow); min-width: 0; }
+/* scanner registration squares in the four corners of a form */
+.scan {
+  background:
+    linear-gradient(var(--graphite), var(--graphite)) left 8px top 8px / 9px 9px no-repeat,
+    linear-gradient(var(--graphite), var(--graphite)) right 8px top 8px / 9px 9px no-repeat,
+    linear-gradient(var(--graphite), var(--graphite)) left 8px bottom 8px / 9px 9px no-repeat,
+    linear-gradient(var(--graphite), var(--graphite)) right 8px bottom 8px / 9px 9px no-repeat,
+    var(--paper);
+}
+.rule { border-bottom: 3px double var(--print); }
+
+/* setup form */
+.form-head { padding: 18px 24px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.form-head h2 { margin: 0; font: 700 20px var(--f-form); color: var(--print); }
+.form-head p { font: italic 15px var(--f-read); color: var(--graphite-soft); }
+.frow { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 8px 20px; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--print-faint); }
+.frow.top-align { align-items: start; }
+.flabel { font-weight: 600; color: var(--print); display: grid; gap: 4px; justify-items: start; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 9px 20px; }
+.choice { position: relative; display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-weight: 500; min-width: 0; }
+.checks .choice { align-items: flex-start; }
+.checks .choice .bub { margin-top: 2px; }
+select { background: var(--paper); border: 1.5px solid var(--print-faint); border-radius: 4px; padding: 8px 10px; font-weight: 500; max-width: 100%; }
+.write { width: 100%; max-width: 24rem; border: 0; border-bottom: 1.5px solid var(--print); border-radius: 0; background: transparent; padding: 4px 2px; font: italic 400 18px var(--f-read); }
+.write::placeholder { color: var(--graphite-soft); opacity: .75; }
+.fhint { grid-column: 2; font: italic 14px/1.45 var(--f-read); color: var(--graphite-soft); }
+.form-foot { padding: 16px 24px 20px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+#poolInfo { font: italic 16px var(--f-read); color: var(--graphite-soft); }
+.err { color: var(--redpen); font: italic 600 16px var(--f-read); flex-basis: 100%; }
+@media (max-width: 560px) {
+  .frow { grid-template-columns: 1fr; padding-inline: 18px; }
+  .fhint { grid-column: auto; }
+  .form-head, .form-foot { padding-inline: 18px; }
+}
+
+/* bubbles: every choice is a bracket you fill in with pencil */
+.choice input, .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+/* shape encodes the question type: round = select one, square = select all that apply */
+.bub { position: relative; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 1.5px solid var(--print); overflow: hidden; color: var(--print); font: 600 12px/1 var(--f-form); }
+input[type="radio"] + .bub { border-radius: 50%; }
+input[type="checkbox"] + .bub { border-radius: 3px; border-width: 2px; }
+.choice .bub { width: 20px; height: 20px; }
+.bub::before {
+  content: ""; position: absolute; inset: 0; transform: scaleX(0); transform-origin: left;
+  background: var(--graphite) repeating-linear-gradient(112deg, color-mix(in srgb, var(--paper) 7%, transparent) 0 1px, transparent 1px 4px);
+  transition: transform .16s ease-out;
+}
+.bub::after { content: attr(data-l); position: relative; }
+input:checked + .bub { border-color: var(--graphite); color: var(--paper); }
+input:checked + .bub::before { transform: scaleX(1); }
+input:focus-visible + .bub { outline: 2px solid var(--print); outline-offset: 3px; }
+
+.btn { border: 1.5px solid var(--print); background: var(--print); color: var(--paper); border-radius: 4px; padding: 12px 20px; font-weight: 600; line-height: 1; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+.btn.quiet { background: transparent; color: var(--print); }
+.link { background: none; border: 0; padding: 0; color: var(--print); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.links { display: flex; gap: 12px; }
+
+/* exam */
+.exam-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; padding: 22px 24px 18px; }
+.exam-head h1 { font-size: clamp(28px, 5vw, 40px); }
+.exam-sub { font: italic 17px var(--f-read); color: var(--graphite-soft); margin: 8px 0 14px; }
+.ids { display: grid; gap: 4px; }
+.ids b { font-weight: 600; color: var(--print); margin-right: 6px; }
+.ids .val { font-variant-numeric: tabular-nums; letter-spacing: .02em; overflow-wrap: anywhere; }
+.seedgrid { margin: 0; display: grid; gap: 6px; justify-items: start; align-content: start; }
+.seedgrid figcaption { font-weight: 600; color: var(--print); }
+#seedGrid { display: flex; gap: 3px; border: 1.5px solid var(--print); border-radius: 3px; padding: 4px 5px 5px; }
+.sg-col { display: grid; gap: 2px; justify-items: center; }
+.sg-digit { width: 18px; height: 22px; margin-bottom: 3px; display: grid; place-items: center; border-bottom: 1.5px solid var(--print); font: italic 600 16px var(--f-read); }
+.sg-bub { width: 16px; height: 10px; border: 1px solid var(--print); border-radius: 3px; display: grid; place-items: center; font: 600 7px/1 var(--f-form); color: var(--print); }
+.sg-bub.on { background: var(--graphite); border-color: var(--graphite); color: transparent; animation: pencil .28s ease-out both; }
+@keyframes pencil { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (max-width: 560px) { .exam-head { grid-template-columns: 1fr; padding-inline: 18px; } }
+
+.qlist { list-style: none; margin: 0; padding: 0; }
+.q { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0 14px; padding: 20px 28px 20px 14px; border-bottom: 1px solid var(--print-faint); }
+/* timing mark: one per answer row along the right edge, as on scanned forms */
+.q::before { content: ""; position: absolute; right: 8px; top: 31px; width: 12px; height: 5px; background: var(--graphite); }
+.q:last-child { border-bottom: 0; }
+.qnum { display: grid; justify-items: center; align-content: start; gap: 6px; }
+.qnum b { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border: 1.5px solid var(--print); border-radius: 3px; color: var(--print); font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.mark svg { display: block; width: 36px; height: 36px; fill: none; stroke: var(--redpen); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-8deg); }
+.qbody { display: grid; gap: 10px; min-width: 0; }
+.kind { justify-self: start; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--print); }
+.kind::before { content: ""; width: 11px; height: 11px; border: 1.5px solid currentColor; border-radius: 50%; }
+.kind.multi { padding: 4px 10px 4px 8px; border: 1.5px solid var(--print); border-radius: 3px; background: var(--print-wash); }
+.kind.multi::before { border-width: 2px; border-radius: 2px; }
+.qtext { font: 400 18px/1.6 var(--f-read); max-width: 66ch; overflow-wrap: anywhere; }
+.opts { display: grid; gap: 2px; }
+.opt { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; padding: 7px 10px 7px 6px; border-radius: 4px; cursor: pointer; }
+.opt:hover { background: var(--print-wash); }
+.otext { font: 400 17px/1.5 var(--f-read); padding-top: 3px; overflow-wrap: anywhere; }
+/* MathJax breaks long inline formulas at operators. One that can't break (a single big fraction) shrinks to the
+   column width; scrolling inside its own block is the last resort, so the page never scrolls sideways. */
+mjx-container[jax="SVG"] { max-width: 100%; }
+mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
+.qtext, .otext, .overview, .sum li, .pairs dd { overflow-x: auto; overflow-y: hidden; }
+.graded .opt { cursor: default; }
+.graded .opt:hover { background: transparent; }
+.graded .opt.key .bub { outline: 2px solid var(--redpen); outline-offset: 3px; }
+.graded .opt.miss .otext { text-decoration: line-through; text-decoration-color: var(--redpen); text-decoration-thickness: 2px; }
+.verdict { font-size: 15px; color: var(--graphite-soft); display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.verdict .red { color: var(--redpen); font: italic 600 16px var(--f-read); }
+@media (max-width: 560px) {
+  .q { grid-template-columns: 2.5rem minmax(0, 1fr); padding-inline: 10px 18px; gap: 0 10px; }
+  .q::before { right: 4px; width: 8px; }
+}
+
+/* results */
+#results { padding: 22px 24px 24px; display: grid; gap: 22px; }
+.score-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 30px; }
+.score { font: italic 600 68px/0.9 var(--f-read); color: var(--redpen); transform: rotate(-4deg); transform-origin: left bottom; font-variant-numeric: tabular-nums; }
+.score small { font-size: 30px; }
+.score-meta { font: 400 17px/1.5 var(--f-read); color: var(--graphite-soft); }
+.breakdown { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; font-variant-numeric: tabular-nums; }
+.breakdown b { color: var(--print); font-weight: 600; }
+.note { display: grid; gap: 10px; }
+.note h2, .cheat h3 { margin: 0; font: 700 20px var(--f-form); }
+.note p { font: 400 16px/1.55 var(--f-read); color: var(--graphite-soft); max-width: 62ch; }
+#note { width: 100%; min-height: 220px; resize: vertical; background: var(--desk); border: 1px solid var(--print-faint); border-radius: 3px; padding: 12px 14px; font: 400 14px/1.55 var(--f-form); }
+.row-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+#copyMsg { font: italic 15px var(--f-read); color: var(--graphite-soft); }
+
+.review-foot { padding: 20px 24px 28px; border-top: 3px double var(--print); }
+
+/* past results */
+.pastlist { list-style: none; margin: 0; padding: 0; }
+.pastlist li + li { border-top: 1px solid var(--print-faint); }
+.pastrow { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: center; text-align: left; background: none; border: 0; border-radius: 0; padding: 16px 24px; cursor: pointer; }
+.pastrow:hover { background: var(--print-wash); }
+.pastrow > span { grid-column: 1; min-width: 0; }
+.pastrow .when { font-size: 14px; color: var(--graphite-soft); }
+.pastrow .what { font-weight: 700; font-size: 17px; }
+.pastrow .how { font: italic 15px/1.45 var(--f-read); color: var(--graphite-soft); overflow-wrap: anywhere; }
+.pastrow .pts { grid-column: 2; grid-row: 1 / span 3; text-align: right; font: italic 600 32px/1 var(--f-read); color: var(--redpen); font-variant-numeric: tabular-nums; }
+.pastrow .pts small { display: block; margin-top: 4px; font: 500 13px var(--f-form); color: var(--graphite-soft); }
+.past-empty { padding: 24px; font: italic 18px/1.6 var(--f-read); color: var(--graphite-soft); }
+#clearBtn.armed { color: var(--redpen); font-weight: 700; }
+@media (max-width: 560px) { .pastrow { padding-inline: 18px; } .review-foot { padding-inline: 18px; } }
+
+/* dock */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: var(--paper); border-top: 1px solid var(--print-faint); box-shadow: 0 -10px 24px -18px var(--shadow);
+  padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.dock-in { max-width: 788px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+#progress { font-weight: 600; font-variant-numeric: tabular-nums; margin-right: auto; }
+#submitWarn { flex-basis: 100%; color: var(--redpen); font: italic 15px var(--f-read); }
+
+/* summaries */
+.lecnav { display: flex; flex-wrap: wrap; gap: 6px; }
+.lecnav button { width: 2.7rem; height: 2.7rem; padding: 0; border: 1.5px solid var(--print); border-radius: 3px; background: var(--paper); color: var(--print); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.lecnav button:hover { background: var(--print-wash); }
+.lecnav button[aria-current="true"] { background: var(--graphite); border-color: var(--graphite); color: var(--paper); }
+.sum { padding: 26px 28px 28px; display: grid; gap: 30px; }
+.sum-head { display: grid; gap: 10px; padding-bottom: 20px; }
+.sum-head .when { font-weight: 600; color: var(--print); }
+.sum-head h2 { margin: 0; font: 800 clamp(28px, 5vw, 40px)/1.08 var(--f-form); letter-spacing: -0.02em; text-wrap: balance; }
+.overview { font: 400 19px/1.65 var(--f-read); max-width: 64ch; }
+.sum section { display: grid; gap: 10px; min-width: 0; }
+.sum h3 { margin: 0; font: 700 20px/1.3 var(--f-form); text-wrap: balance; }
+.sum ul { margin: 0; padding-left: 1.2em; display: grid; gap: 9px; font: 400 17px/1.7 var(--f-read); max-width: 70ch; }
+.sum li { overflow-wrap: anywhere; }
+.sum li::marker { color: var(--print); }
+.cheat { border: 1.5px dashed var(--print); border-radius: 3px; background: var(--print-wash); padding: 18px 20px 20px; }
+.cheat p { font: italic 15px var(--f-read); color: var(--graphite-soft); }
+.pairs { margin: 0; display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 12px 22px; }
+.pairs dt { font-weight: 600; line-height: 1.45; }
+.cheat .pairs dt { color: var(--print); }
+.pairs dd { margin: 0; font: 400 17px/1.55 var(--f-read); overflow-wrap: anywhere; }
+.terms dd { color: var(--graphite-soft); font-size: 16px; }
+.sum-foot { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; border-top: 1px solid var(--print-faint); padding-top: 20px; }
+.sum-foot .spacer { margin-right: auto; }
+.empty { font: italic 18px/1.6 var(--f-read); color: var(--graphite-soft); }
+@media (max-width: 560px) {
+  .sum { padding-inline: 18px; }
+  .pairs { grid-template-columns: 1fr; gap: 2px; }
+  .pairs dd { margin-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bub::before { transition: none; }
+  .sg-bub.on { animation: none; }
+}
+</style>
+</head>
+<body>
+<main id="main">
+  <header class="top">
+    <button type="button" class="course js-home" title="Back to the main page"><b>Machine Learning</b><span>80250993, Fall 2026</span></button>
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" id="tabExam" aria-current="page">Mock exams</button>
+      <button type="button" id="tabPast">Past results</button>
+      <button type="button" id="tabSum">Lecture summaries</button>
+    </nav>
+  </header>
+
+  <!-- setup -->
+  <section id="setupView" class="intro" style="gap:24px">
+    <div class="intro">
+      <h1>Mock exams</h1>
+      <p class="lede">Seeded practice tests from the lecture slides. Afterwards you get a note listing the questions you missed, ready to paste into Claude for explanations.</p>
+    </div>
+    <form id="setupForm" class="sheet scan" novalidate>
+      <div class="form-head rule"><h2>New exam</h2></div>
+      <div class="frow">
+        <span class="flabel" id="modeLbl">Lectures</span>
+        <div class="choices" role="radiogroup" aria-labelledby="modeLbl">
+          <label class="choice"><input type="radio" name="mode" id="modeSingle" value="single" checked><span class="bub" data-l=""></span>Single lecture</label>
+          <label class="choice"><input type="radio" name="mode" id="modeCombo" value="combo"><span class="bub" data-l=""></span>Combine several</label>
+        </div>
+      </div>
+      <div class="frow" id="singleRow">
+        <label class="flabel" for="chSelect">Lecture</label>
+        <select id="chSelect" style="width:100%"></select>
+      </div>
+      <div class="frow top-align" id="comboRow" hidden>
+        <span class="flabel">Include
+          <span class="links"><button type="button" class="link" id="allBtn">All</button><button type="button" class="link" id="noneBtn">None</button></span>
+        </span>
+        <div class="checks" id="chChecks"></div>
+      </div>
+      <div class="frow">
+        <span class="flabel" id="lvLbl">Difficulty</span>
+        <div class="choices" role="radiogroup" aria-labelledby="lvLbl">
+          <label class="choice"><input type="radio" name="lv" id="lvE" value="E" checked><span class="bub" data-l=""></span>Easy</label>
+          <label class="choice"><input type="radio" name="lv" id="lvM" value="M"><span class="bub" data-l=""></span>Medium</label>
+          <label class="choice"><input type="radio" name="lv" id="lvH" value="H"><span class="bub" data-l=""></span>Hard</label>
+          <label class="choice"><input type="radio" name="lv" id="lvX" value="X"><span class="bub" data-l=""></span>Mixed</label>
+        </div>
+      </div>
+      <div class="frow">
+        <label class="flabel" for="count">Questions</label>
+        <select id="count" style="width:6rem"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
+      </div>
+      <div class="frow">
+        <label class="flabel" for="seed">Seed</label>
+        <input type="text" class="write" id="seed" placeholder="leave blank for a random one" autocomplete="off" spellcheck="false">
+        <p class="fhint">Type a number to fix the shuffle, or paste an exam code such as 3-H-10-48213 to sit the same exam again.</p>
+      </div>
+      <div class="form-foot">
+        <p id="poolInfo"></p>
+        <button type="submit" class="btn">Start exam</button>
+        <p class="err" id="setupErr" hidden></p>
+      </div>
+    </form>
+  </section>
+
+  <!-- exam -->
+  <section id="examView" hidden>
+    <div class="sheet scan">
+      <div class="exam-head rule">
+        <div>
+          <h1 id="examTitle"></h1>
+          <p class="exam-sub" id="examSub"></p>
+          <div class="ids">
+            <p><b>Seed</b><span class="val" id="seedShow"></span></p>
+            <p><b>Exam code</b><span class="val" id="codeShow"></span> <button type="button" class="link" id="copyCode">Copy code</button></p>
+          </div>
+        </div>
+        <figure class="seedgrid" id="seedFig">
+          <figcaption>Seed</figcaption>
+          <div id="seedGrid" aria-hidden="true"></div>
+        </figure>
+      </div>
+
+      <div id="results" class="rule" hidden>
+        <div class="score-line">
+          <p class="score" id="score"></p>
+          <div class="intro" style="gap:6px">
+            <p class="score-meta" id="scoreMeta"></p>
+            <ul class="breakdown" id="breakdown"></ul>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn quiet js-home">Back to main page</button>
+          <button type="button" class="btn quiet js-past">Back to past results</button>
+          <button type="button" class="btn quiet" id="retakeBtn">Retake this exam</button>
+        </div>
+        <div class="note">
+          <h2 id="noteTitle">Ask Claude about the ones you missed</h2>
+          <p id="noteHint">The note lists each missed question with your answer and the correct one. Paste it into a chat with Claude to get explanations.</p>
+          <textarea id="note" readonly rows="12" aria-labelledby="noteTitle"></textarea>
+          <div class="row-actions">
+            <button type="button" class="btn" id="copyNote">Copy note</button>
+            <span id="copyMsg" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+
+      <ol class="qlist" id="qList"></ol>
+      <div class="row-actions review-foot" id="reviewFoot" hidden>
+        <button type="button" class="btn js-home">Back to main page</button>
+        <button type="button" class="btn quiet js-past">Back to past results</button>
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="dock-in">
+        <p id="submitWarn" hidden></p>
+        <span id="progress"></span>
+        <button type="button" class="btn quiet" id="quitBtn">Quit</button>
+        <button type="button" class="btn" id="submitBtn">Submit answers</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- past results -->
+  <section id="pastView" class="intro" style="gap:24px" hidden>
+    <div class="intro">
+      <h1>Past results</h1>
+      <p class="lede">Every exam you submit is saved in this browser. Open one to review your answers or copy its note for Claude again.</p>
+    </div>
+    <div class="sheet" id="pastSheet"></div>
+    <div class="row-actions"><button type="button" class="link" id="clearBtn">Clear all results</button></div>
+  </section>
+
+  <!-- summaries -->
+  <section id="sumView" class="intro" style="gap:24px" hidden>
+    <div class="intro">
+      <h1>Lecture summaries</h1>
+      <p class="lede">One summary per lecture, written from the slides. The formulas box is a starting point for the one cheatsheet the final exam allows.</p>
+    </div>
+    <nav class="lecnav" id="lecNav" aria-label="Lectures"></nav>
+    <article class="sheet sum" id="sumArticle"></article>
+  </section>
+</main>
+
+<!-- MathJax renders $...$ as LaTeX. SVG output draws the glyphs itself (font data comes from jsdelivr as scripts, no
+     font files), and v4 line-breaks long inline formulas at operators. Speech and explorer add-ons are off: they'd load a
+     speech engine; the hidden MathML copy still serves screen readers. -->
+<script>window.MathJax = { tex: { inlineMath: [["$", "$"]] }, svg: { fontCache: "global" },
+  options: { enableMenu: false, menuOptions: { settings: { enrich: false, speech: false, braille: false, collapsible: false } } } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-svg.js"></script>
+<!-- lectures.js lists the lectures; their question and summary files are loaded from it. -->
+<script src="lectures.js"></script>
+<script>
+const LEVELS = { E: ["easy", "Easy"], M: ["medium", "Medium"], H: ["hard", "Hard"], X: [null, "Mixed"] };
+const LET = "ABCDEFGHIJ";
+const TICK = '<svg viewBox="0 0 24 24"><path d="M3 13.5 9.5 19.5 21.5 4"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24"><path d="M5 5.5 19 18.5M18.5 5 5.5 19"/></svg>';
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const LECS = ((window.ML && ML.lectures) || []).slice().sort((a, b) => a.ch - b.ch);
+const BY = Object.fromEntries(LECS.map(l => [l.ch, l]));
+let ALL = [], cur = null, warned = false, sumCh = null;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function andList(xs) { return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; }
+const letters = idx => idx.map(i => LET[i]).join(", ");
+const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const fmtTime = iso => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+// Past results live in this browser's localStorage, newest first. Each record snapshots its
+// questions, so it still opens after the question bank changes.
+// ponytail: capped at 200 records (~2 MB) to stay under the ~5 MB localStorage quota.
+const HISTORY_KEY = "mlMockExams.history";
+function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch (e) { return []; } }
+function saveHistory(h) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 200))); return true; } catch (e) { return false; } }
+
+// Typeset math in freshly rendered content. Before MathJax has loaded this is a no-op:
+// its first pass over the page picks the content up. Offline, the LaTeX source shows as typed.
+function typeset(node) {
+  const mj = window.MathJax;
+  if (mj && mj.startup && mj.startup.promise)
+    mj.startup.promise = mj.startup.promise.then(() => mj.typesetPromise([node])).catch(() => {});
+}
+function load(src) {
+  return new Promise(res => {
+    const s = el("script"); s.src = src;
+    s.onload = () => res(true); s.onerror = () => res(false);
+    document.head.append(s);
+  });
+}
+
+/* ---------- exam building ---------- */
+function questions(ch, lv) {
+  const out = [];
+  for (const L of lv === "X" ? ["E", "M", "H"] : [lv])
+    (ML.questions[ch][LEVELS[L][0]] || []).forEach((q, i) =>
+      out.push({ ...q, ch, lv: L, id: `C${ch}-${L}${pad(i + 1)}` }));
+  return out;
+}
+// mulberry32: small seeded PRNG so a seed always rebuilds the same exam
+function rng(a) {
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, r) {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
+// Round-robin across lectures so a combined exam covers each one evenly.
+function build(cfg) {
+  const r = rng(cfg.seed);
+  const groups = shuffle(cfg.chs.map(ch => shuffle(questions(ch, cfg.lv), r)), r);
+  const picked = [];
+  while (picked.length < cfg.n && groups.some(g => g.length))
+    for (const g of groups) if (g.length && picked.length < cfg.n) picked.push(g.pop());
+  return shuffle(picked, r).map(q => {
+    const opts = shuffle(q.o.map(t => ({ t: t.replace(/^\*/, ""), ok: t.startsWith("*") })), r);
+    return { ...q, opts, multi: !!q.m || opts.filter(o => o.ok).length > 1 };
+  });
+}
+function codeOf(c) { return `${c.chs.length === ALL.length ? "ALL" : c.chs.join(".")}-${c.lv}-${c.n}-${c.seed}`; }
+function parseCode(s) {
+  const m = s.trim().toUpperCase().match(/^(ALL|\d+(?:\.\d+)*)-([EMHX])-(\d+)-(\d+)$/);
+  if (!m) return null;
+  const chs = m[1] === "ALL" ? ALL.slice() : [...new Set(m[1].split(".").map(Number))].sort((a, b) => a - b);
+  if (chs.some(c => !ALL.includes(c)) || +m[3] < 1) return null;
+  return { chs, lv: m[2], n: +m[3], seed: +m[4] };
+}
+function titleOf(c) {
+  if (c.chs.length === 1) return `Lecture ${c.chs[0]}: ${BY[c.chs[0]].title}`;
+  return c.chs.length === ALL.length ? "Combined exam: all lectures" : `Combined exam: lectures ${andList(c.chs)}`;
+}
+const subOf = c => `${LEVELS[c.lv][1]}, ${c.n} question${c.n > 1 ? "s" : ""}`;
+
+/* ---------- setup ---------- */
+function readSetup() {
+  const mode = document.querySelector("input[name=mode]:checked").value;
+  const chs = mode === "single" ? [+$("chSelect").value]
+    : [...document.querySelectorAll("#chChecks input:checked")].map(x => +x.value);
+  return { mode, chs, lv: document.querySelector("input[name=lv]:checked").value, n: +$("count").value };
+}
+function refreshSetup() {
+  const s = readSetup();
+  $("singleRow").hidden = s.mode !== "single";
+  $("comboRow").hidden = s.mode === "single";
+  const size = s.chs.reduce((t, ch) => t + questions(ch, s.lv).length, 0);
+  $("poolInfo").textContent = !s.chs.length ? "Pick at least one lecture."
+    : `${size} questions in this pool` + (size < s.n ? `, so the exam will have ${size}.` : ".");
+}
+function showErr(msg) { $("setupErr").textContent = msg; $("setupErr").hidden = false; }
+
+$("setupForm").addEventListener("change", () => { $("setupErr").hidden = true; refreshSetup(); });
+$("setupForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const raw = $("seed").value.trim();
+  let cfg;
+  if (!raw || /^\d+$/.test(raw)) cfg = { ...readSetup(), seed: raw ? +raw : Math.floor(Math.random() * 1e6) };
+  else if (!(cfg = parseCode(raw))) return showErr(`“${raw}” is not a seed or an exam code. Use digits such as 48213, or a code such as 3-H-10-48213.`);
+  if (!cfg.chs.length) return showErr("Pick at least one lecture.");
+  start(cfg);
+});
+$("allBtn").onclick = () => { document.querySelectorAll("#chChecks input").forEach(x => x.checked = true); refreshSetup(); };
+$("noneBtn").onclick = () => { document.querySelectorAll("#chChecks input").forEach(x => x.checked = false); refreshSetup(); };
+
+/* ---------- views ---------- */
+function show(view) {
+  [["setupView", "setup"], ["examView", "exam"], ["pastView", "past"], ["sumView", "sum"]].forEach(([id, v]) => $(id).hidden = view !== v);
+  const tab = view === "sum" ? "tabSum" : view === "past" || (view === "exam" && cur && cur.past) ? "tabPast" : "tabExam";
+  ["tabExam", "tabPast", "tabSum"].forEach(t => $(t).setAttribute("aria-current", t === tab ? "page" : "false"));
+  $("main").classList.toggle("has-dock", view === "exam" && !$("dock").hidden);
+  window.scrollTo(0, 0);
+}
+// "exam" while an exam is being answered, so the tab and home button lead back to it instead of discarding it
+let examPane = "setup";
+function goHome() { if (examPane === "setup") { $("seed").value = ""; refreshSetup(); } show(examPane); }
+document.querySelectorAll(".js-home").forEach(b => b.onclick = goHome);
+document.querySelectorAll(".js-past").forEach(b => b.onclick = () => { renderPast(); show("past"); });
+$("tabExam").onclick = goHome;
+$("tabPast").onclick = () => { renderPast(); show("past"); };
+$("tabSum").onclick = () => { if (sumCh == null && LECS.length) renderSummary(LECS[0].ch); show("sum"); };
+
+/* ---------- exam ---------- */
+function seedGrid(seed) {
+  const g = $("seedGrid"), digits = String(seed);
+  g.textContent = "";
+  $("seedFig").hidden = digits.length > 9;
+  [...digits].forEach((d, i) => {
+    const col = el("div", "sg-col");
+    col.append(el("span", "sg-digit", d));
+    for (let k = 0; k < 10; k++) {
+      const b = el("span", "sg-bub" + (String(k) === d ? " on" : ""), k);
+      if (String(k) === d) b.style.animationDelay = `${120 + i * 90}ms`;
+      col.append(b);
+    }
+    g.append(col);
+  });
+}
+
+function start(cfg) {
+  const qs = build(cfg);
+  cfg = { chs: cfg.chs, lv: cfg.lv, n: qs.length, seed: cfg.seed };
+  render(cfg, qs, codeOf(cfg), null);
+  examPane = "exam";
+  updateProgress();
+  show("exam");
+}
+// Open a saved result: rebuild its sheet from the snapshot, refill the answers, grade without saving again.
+function openPast(rec) {
+  render(rec.cfg, rec.qs, rec.code, rec);
+  rec.qs.forEach((q, i) => q.picked.forEach(j => { $(`q${i}o${j}`).checked = true; }));
+  grade(false);
+}
+function render(cfg, qs, code, past) {
+  cur = { cfg, qs, code, past };
+  warned = false;
+  $("examTitle").textContent = titleOf(cfg);
+  $("examSub").textContent = subOf(cfg) + (past ? `. Taken ${fmtTime(past.at)}` : "");
+  $("seedShow").textContent = cfg.seed;
+  $("codeShow").textContent = cur.code;
+  seedGrid(cfg.seed);
+  const list = $("qList");
+  list.textContent = "";
+  list.classList.remove("graded");
+  qs.forEach((q, i) => {
+    const li = el("li", "q");
+    const num = el("div", "qnum");
+    num.append(el("b", null, i + 1), el("span", "mark"));
+    const body = el("div", "qbody");
+    const opts = el("div", "opts");
+    q.opts.forEach((o, j) => {
+      const lab = el("label", "opt"), inp = el("input"), bub = el("span", "bub");
+      inp.type = q.multi ? "checkbox" : "radio"; inp.name = "q" + i; inp.id = `q${i}o${j}`; inp.value = j;
+      bub.dataset.l = LET[j];
+      lab.append(inp, bub, el("span", "otext", o.t));
+      opts.append(lab);
+    });
+    body.append(el("p", "kind" + (q.multi ? " multi" : ""), q.multi ? "Select all that apply" : "Select one"), el("p", "qtext", q.q), opts);
+    li.append(num, body);
+    list.append(li);
+  });
+  typeset(list);
+  $("results").hidden = true;
+  $("reviewFoot").hidden = true;
+  $("submitWarn").hidden = true;
+  $("dock").hidden = false;
+}
+function picks(i) { return [...$("qList").children[i].querySelectorAll("input:checked")].map(x => +x.value); }
+function updateProgress() {
+  const done = cur.qs.filter((_, i) => picks(i).length).length;
+  $("progress").textContent = `${done} of ${cur.qs.length} answered`;
+}
+$("qList").addEventListener("change", () => { updateProgress(); $("submitWarn").hidden = true; warned = false; });
+
+$("submitBtn").onclick = () => {
+  if ($("qList").classList.contains("graded")) return;
+  const left = cur.qs.filter((_, i) => !picks(i).length).length;
+  if (left && !warned) {
+    warned = true;
+    $("submitWarn").textContent = `${left} question${left > 1 ? "s are" : " is"} still blank. Press Submit again to hand in anyway.`;
+    $("submitWarn").hidden = false;
+    return;
+  }
+  grade(true);
+};
+$("quitBtn").onclick = () => { examPane = "setup"; goHome(); };
+
+function grade(save) {
+  const wrong = [], perCh = {};
+  let score = 0, saved = true;
+  cur.qs.forEach((q, i) => {
+    const li = $("qList").children[i], picked = picks(i);
+    const key = q.opts.map((o, j) => o.ok ? j : -1).filter(j => j >= 0);
+    const ok = picked.length === key.length && picked.every(j => q.opts[j].ok);
+    perCh[q.ch] = perCh[q.ch] || [0, 0];
+    perCh[q.ch][1]++;
+    if (ok) { score++; perCh[q.ch][0]++; } else wrong.push({ q, picked, key });
+    li.querySelector(".mark").innerHTML = ok ? TICK : CROSS;
+    li.querySelectorAll(".opt").forEach((lab, j) => {
+      if (q.opts[j].ok) lab.classList.add("key");
+      else if (picked.includes(j)) lab.classList.add("miss");
+    });
+    li.querySelectorAll("input").forEach(x => x.disabled = true);
+    const v = el("p", "verdict");
+    if (!ok) v.append(el("span", "red", `Answer ${letters(key)}` + (picked.length ? `, you marked ${letters(picked)}` : ", left blank")));
+    v.append(el("span", null, `${q.id}, lecture ${q.ch}, ${LEVELS[q.lv][1].toLowerCase()}`));
+    li.querySelector(".qbody").append(v);
+  });
+  const n = cur.qs.length;
+  if (save) saved = saveHistory([{ at: new Date().toISOString(), code: cur.code, cfg: cur.cfg, score, n,
+    qs: cur.qs.map((q, i) => ({ id: q.id, ch: q.ch, lv: q.lv, q: q.q, multi: q.multi, opts: q.opts, picked: picks(i) })) }, ...loadHistory()]);
+  $("qList").classList.add("graded");
+  $("score").innerHTML = "";
+  $("score").append(String(score), el("small", null, `/${n}`));
+  $("scoreMeta").textContent = `${Math.round(100 * score / n)}% correct. Multi-answer questions only count when every correct bubble and no wrong one is filled.`
+    + (saved ? "" : " This browser blocked saving, so the result won't appear under Past results.");
+  const bd = $("breakdown");
+  bd.textContent = "";
+  if (cur.cfg.chs.length > 1)
+    Object.keys(perCh).sort((a, b) => a - b).forEach(ch => {
+      const li = el("li"); li.append(el("b", null, `Lecture ${ch}`), ` ${perCh[ch][0]}/${perCh[ch][1]}`); bd.append(li);
+    });
+  $("note").value = noteText(wrong, score, n);
+  $("noteTitle").textContent = wrong.length ? "Ask Claude about the ones you missed" : "Nothing to ask about";
+  $("noteHint").textContent = wrong.length
+    ? `The note lists the ${wrong.length} missed question${wrong.length > 1 ? "s" : ""} with your answer and the correct one. Paste it into a chat with Claude to get explanations.`
+    : "Every answer was right. Try a harder level or a combined exam.";
+  $("copyMsg").textContent = "";
+  document.querySelectorAll(".js-past").forEach(b => b.hidden = !cur.past);
+  $("dock").hidden = true;
+  $("results").hidden = false;
+  $("reviewFoot").hidden = false;
+  examPane = "setup";
+  show("exam");
+}
+
+function renderPast() {
+  const h = loadHistory(), box = $("pastSheet");
+  box.textContent = "";
+  clearArmed = false;
+  $("clearBtn").textContent = "Clear all results";
+  $("clearBtn").classList.remove("armed");
+  $("clearBtn").hidden = !h.length;
+  if (!h.length) { box.append(el("p", "past-empty", "No finished exams yet. Each exam you submit is saved here, with your answers and its note for Claude.")); return; }
+  const ol = el("ol", "pastlist");
+  h.forEach(rec => {
+    const b = el("button", "pastrow"), pts = el("span", "pts", `${rec.score}/${rec.n}`);
+    b.type = "button";
+    pts.append(el("small", null, `${Math.round(100 * rec.score / rec.n)}%`));
+    b.append(el("span", "when", fmtTime(rec.at)), el("span", "what", titleOf(rec.cfg)), el("span", "how", `${subOf(rec.cfg)}. Exam code ${rec.code}`), pts);
+    b.onclick = () => openPast(rec);
+    const li = el("li"); li.append(b); ol.append(li);
+  });
+  box.append(ol);
+}
+let clearArmed = false;
+$("clearBtn").onclick = () => {
+  if (!clearArmed) {
+    clearArmed = true;
+    $("clearBtn").classList.add("armed");
+    $("clearBtn").textContent = `Press again to delete all ${loadHistory().length} saved results`;
+    return;
+  }
+  try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+  renderPast();
+};
+
+function noteText(wrong, score, n) {
+  if (!wrong.length) return `Perfect score (${score}/${n}) on exam ${cur.code}. Nothing to explain.`;
+  const L = [
+    "I'm preparing for the exam of my Machine Learning course (Tsinghua 80250993, lecturer Xuegong Zhang). I got these practice questions wrong.",
+    "For each one, explain briefly why the correct answer is right and why my answer is wrong, and name the lecture concept behind it.",
+    "",
+    `Exam code ${cur.code}: ${titleOf(cur.cfg)}, ${subOf(cur.cfg).toLowerCase()}. Score ${score}/${n}.`
+  ];
+  wrong.forEach((w, k) => {
+    L.push("", `${k + 1}. [${w.q.id}, lecture ${w.q.ch} ${BY[w.q.ch].title}, ${LEVELS[w.q.lv][1].toLowerCase()}, ${w.q.multi ? "select all that apply" : "select one"}]`, w.q.q);
+    w.q.opts.forEach((o, j) => L.push(`   ${LET[j]}. ${o.t}`));
+    L.push(`   My answer: ${w.picked.length ? letters(w.picked) : "(left blank)"}`, `   Correct answer: ${letters(w.key)}`);
+  });
+  return L.join("\n");
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const t = el("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+  document.body.append(t); t.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  t.remove(); return ok;
+}
+$("copyNote").onclick = async () => {
+  const ok = await copyText($("note").value);
+  $("copyMsg").textContent = ok ? "Copied. Paste it into a chat with Claude." : "Copying was blocked. Select the text and press Ctrl+C.";
+  if (!ok) $("note").select();
+};
+$("copyCode").onclick = async () => {
+  $("copyCode").textContent = await copyText(cur.code) ? "Copied" : "Copy failed";
+  setTimeout(() => $("copyCode").textContent = "Copy code", 1500);
+};
+$("retakeBtn").onclick = () => start(cur.cfg);
+
+/* ---------- summaries ---------- */
+function renderSummary(ch) {
+  sumCh = ch;
+  [...$("lecNav").children].forEach(b => b.setAttribute("aria-current", +b.value === ch ? "true" : "false"));
+  const lec = BY[ch], s = ML.summaries[ch], a = $("sumArticle");
+  a.textContent = "";
+  const head = el("header", "sum-head rule");
+  head.append(el("p", "when", `Lecture ${ch}, ${fmtDate(lec.date)}`), el("h2", null, lec.title));
+  if (s && s.overview) head.append(el("p", "overview", s.overview));
+  a.append(head);
+  if (!s) a.append(el("p", "empty", `No summary for lecture ${ch} yet. Add summaries/ch${pad(ch)}.js next to index.html.`));
+  else {
+    (s.sections || []).forEach(sec => {
+      const box = el("section"), ul = el("ul");
+      (sec.points || []).forEach(p => ul.append(el("li", null, p)));
+      box.append(el("h3", null, sec.title), ul);
+      a.append(box);
+    });
+    if ((s.formulas || []).length) a.append(pairs("cheat", "Formulas for your cheatsheet", s.formulas, "The final is closed-book with one cheatsheet allowed. Check each formula against the slides before you copy it."));
+    if ((s.terms || []).length) a.append(pairs("terms", "Key terms", s.terms));
+    if ((s.takeaways || []).length) {
+      const box = el("section"), ul = el("ul");
+      s.takeaways.forEach(t => ul.append(el("li", null, t)));
+      box.append(el("h3", null, "Take-home messages"), ul);
+      a.append(box);
+    }
+  }
+  const foot = el("footer", "sum-foot"), i = LECS.findIndex(l => l.ch === ch);
+  if (ALL.includes(ch)) {
+    const go = el("button", "btn", `Practice lecture ${ch}`); go.type = "button";
+    go.onclick = () => { $("modeSingle").checked = true; $("chSelect").value = ch; refreshSetup(); examPane = "setup"; show("setup"); };
+    foot.append(go);
+  }
+  foot.append(el("span", "spacer"));
+  [[i - 1, "Previous: lecture "], [i + 1, "Next: lecture "]].forEach(([k, label]) => {
+    if (!LECS[k]) return;
+    const b = el("button", "btn quiet", label + LECS[k].ch); b.type = "button";
+    b.onclick = () => { renderSummary(LECS[k].ch); window.scrollTo(0, 0); };
+    foot.append(b);
+  });
+  a.append(foot);
+  typeset(a);
+}
+function pairs(cls, title, rows, note) {
+  const box = el("section", cls), dl = el("dl", "pairs");
+  box.append(el("h3", null, title));
+  if (note) box.append(el("p", null, note));
+  rows.forEach(([k, v]) => dl.append(el("dt", null, k), el("dd", null, v)));
+  box.append(dl);
+  return box;
+}
+
+/* ---------- init ---------- */
+Promise.all(LECS.flatMap(l => [load(`questions/ch${pad(l.ch)}.js`), load(`summaries/ch${pad(l.ch)}.js`)])).then(() => {
+  ALL = LECS.filter(l => ML.questions[l.ch]).map(l => l.ch);
+  ALL.forEach(ch => {
+    const opt = el("option", null, `${ch}. ${BY[ch].title}`); opt.value = ch; $("chSelect").append(opt);
+    const lab = el("label", "choice"), box = el("input"), bub = el("span", "bub");
+    box.type = "checkbox"; box.value = ch; box.checked = true; box.id = "chk" + ch; bub.dataset.l = "";
+    lab.append(box, bub, el("span", null, `${ch}. ${BY[ch].title}`));
+    $("chChecks").append(lab);
+  });
+  LECS.forEach(l => {
+    const b = el("button", null, l.ch); b.type = "button"; b.value = l.ch; b.title = l.title;
+    b.setAttribute("aria-label", `Lecture ${l.ch}: ${l.title}`);
+    b.onclick = () => renderSummary(l.ch);
+    $("lecNav").append(b);
+  });
+  if (!ALL.length) showErr("No question files were found. Keep the questions folder next to index.html.");
+  else refreshSetup();
+});
+</script>
+</body>
+</html>
