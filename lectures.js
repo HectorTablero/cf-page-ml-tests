@@ -15,7 +15,9 @@ window.ML = {
     { ch: 10, title: "Probability Density Estimation", date: "2026-10-13" },
     { ch: 11, title: "Hidden Markov Models and Graphical Models", date: "2026-10-26" },
     { ch: 12, title: "Manifold Learning", date: "2026-10-27" },
-    { ch: 13, title: "Mixture Models and the EM Algorithm", date: "2026-10-27" }
+    { ch: 13, title: "Mixture Models and the EM Algorithm", date: "2026-10-27" },
+    { ch: 14, title: "Clustering: Unsupervised Pattern Recognition", date: "2026-11-09" },
+    { ch: 15, title: "Classical Unsupervised Neural Networks", date: "2026-11-09" }
   ],
   // Filled by the lecture files:
   //   ML.questions[N] = { easy: [...], medium: [...], hard: [...] }
