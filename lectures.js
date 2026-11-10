@@ -17,7 +17,9 @@ window.ML = {
     { ch: 12, title: "Manifold Learning", date: "2026-10-27" },
     { ch: 13, title: "Mixture Models and the EM Algorithm", date: "2026-10-27" },
     { ch: 14, title: "Clustering: Unsupervised Pattern Recognition", date: "2026-11-09" },
-    { ch: 15, title: "Classical Unsupervised Neural Networks", date: "2026-11-09" }
+    { ch: 15, title: "Classical Unsupervised Neural Networks", date: "2026-11-09" },
+    { ch: 16, title: "Starting of Deep Neural Networks", date: "2026-11-10" },
+    { ch: 17, title: "Convolutional Neural Networks (Part I)", date: "2026-11-10" }
   ],
   // Filled by the lecture files:
   //   ML.questions[N] = { easy: [...], medium: [...], hard: [...] }
