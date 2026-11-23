@@ -19,7 +19,9 @@ window.ML = {
     { ch: 14, title: "Clustering: Unsupervised Pattern Recognition", date: "2026-11-09" },
     { ch: 15, title: "Classical Unsupervised Neural Networks", date: "2026-11-09" },
     { ch: 16, title: "Starting of Deep Neural Networks", date: "2026-11-10" },
-    { ch: 17, title: "Convolutional Neural Networks (Part I)", date: "2026-11-10" }
+    { ch: 17, title: "Convolutional Neural Networks", date: "2026-11-10" },
+    { ch: 18, title: "RNN & LSTM", date: "2026-11-23" },
+    { ch: 19, title: "Language Models, Transformers & GPTs", date: "2026-11-24" }
   ],
   // Filled by the lecture files:
   //   ML.questions[N] = { easy: [...], medium: [...], hard: [...] }
