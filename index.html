@@ -97,12 +97,14 @@ select:hover { border-color: var(--print); }
   select:open { border-color: var(--print); }
   html:has(select:open) { overflow: hidden; }
   select, ::picker(select) { appearance: base-select; }
+  select, select option { white-space: normal; text-align: start; }
   select::picker-icon { display: none; }
-  /* the list opens over the box, downward, or upward when there is more room above; it never
-     runs past the viewport (12px clear of its edge), and the page doesn't scroll while it is open */
+  /* the list opens centred on the box and grows both ways, pushed back inside the viewport when it
+     reaches an edge, so a long list can use the full height. It stays 12px clear of the viewport
+     edges (long options wrap) and the page doesn't scroll while it is open */
   ::picker(select) {
-    position-area: span-block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: most-block-size;
-    margin: 0 0 12px; max-height: calc(100% - 12px); max-width: calc(100vw - 24px);
+    position-area: span-all span-inline-end; align-self: anchor-center; position-try-fallbacks: none;
+    margin: 12px 12px 12px 0; max-height: calc(100% - 24px);
     padding: 4px; overflow-y: auto; overscroll-behavior: contain;
     background: var(--paper); border: 1.5px solid var(--print); border-radius: 4px;
     box-shadow: 0 1px 2px var(--shadow), 0 16px 30px -18px var(--shadow);
