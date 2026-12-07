@@ -20,7 +20,7 @@ ML.summaries[9] = {
     ]},
     { title: "9.3 Naive Bayes classifier", points: [
       "For high-dimensional features $x = [x_1, \\dots, x_d]^\\top$, estimating $p(x \\mid \\omega_i)$ is hard. Naive Bayes assumes conditional independence of the elements of $x$ given the class: $P(\\omega_i \\mid x) \\propto P(\\omega_i)p(x_1, \\dots, x_d \\mid \\omega_i) = P(\\omega_i)\\prod_{k=1}^{d} p(x_k \\mid \\omega_i)$.",
-      "Represented as a graph with the class node pointing to each feature $x_1 \\dots x_d$. Homework 6 asks for a Naive Bayes experiment on ICU data."
+      "Represented as a graph with the class node pointing to each feature $x_1 \\dots x_d$."
     ]},
     { title: "9.4.1 Bayes classifiers for normal distributions", points: [
       "Univariate normal $\\mathcal{N}(\\mu, \\sigma^2)$: $p(x) = \\dfrac{1}{\\sqrt{2\\pi}\\,\\sigma} \\exp\\left(-\\dfrac{(x-\\mu)^2}{2\\sigma^2}\\right)$, $\\mu = E[x]$, $\\sigma^2 = E[(x-\\mu)^2]$. Multivariate $\\mathcal{N}(\\mu, \\Sigma)$: $p(x) = \\dfrac{1}{(2\\pi)^{d/2}|\\Sigma|^{1/2}} \\exp\\left(-\\frac{1}{2}(x-\\mu)^\\top \\Sigma^{-1} (x-\\mu)\\right)$, $\\mu = E[x]$, $\\Sigma = E[(x-\\mu)(x-\\mu)^\\top]$.",

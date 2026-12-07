@@ -29,7 +29,7 @@ ML.summaries[13] = {
       "Example of a GMM learned with the EM algorithm (figure of fitted Gaussian components on 2D data).",
       "Model selection of GMMs: when the number of components $K$ is unknown, try different $K$ and select the one that minimizes AIC (Akaike, 1974) $= 2k - 2\\ln\\hat{L}$ or BIC (Schwarz, 1978) $= k\\ln n - 2\\ln\\hat{L}$, where $\\hat{L} = p(x \\mid \\hat{\\theta}, M)$ is the likelihood of the model, $n$ the number of observed data and $k$ the number of parameters (compare regularization, $R^*(f) = \\|Af - F_\\delta\\| + \\lambda(\\delta)\\Omega(f)$). This is deciding on the number of clusters.",
       "Bayesian treatment: assume common prior distributions for the different components (prior of the mean, prior of the variance, prior of the mixture intensity); consider full distributions instead of maximum likelihoods; obtain the Bayesian estimate via Markov chain Monte Carlo (MCMC) or Gibbs sampling.",
-      "Closing (jokes aside): the lecture reconnects with unsupervised learning, whose goal is discovering density, sub-models (clusters) and structures in data. Homework 8: weekly summary only; students are encouraged to study EM more on their own. Next lectures: Ch14 Clustering and Ch15 Unsupervised Neural Networks."
+      "Mixture models and EM connect back to the goal of unsupervised learning: discovering density, sub-models (clusters) and structures in data."
     ]}
   ],
   formulas: [

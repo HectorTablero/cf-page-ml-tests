@@ -41,7 +41,7 @@ ML.summaries[3] = {
     ]},
     { title: "3.5 Logistic regression", points: [
       "Motivation: regression for binary values. Examples: pass/fail from study hours (outputs 0/1) and presence of signs of coronary heart disease versus age. Plotting the percentage diseased per age group gives an S-shaped curve of probability rising from 0 to 1.",
-      "Logistic (sigmoid, 'soft threshold') function: $P(y=1 \\mid x) = \\dfrac{e^{\\alpha+\\beta x}}{1 + e^{\\alpha+\\beta x}}$; multiple: $P = \\dfrac{e^{w^\\top x}}{1 + e^{w^\\top x}} \\triangleq \\theta(w^\\top x)$. 'Logistic' is not related to 'logic' (the lecturer prefers the transliteration translation, not 逻辑回归).",
+      "Logistic (sigmoid, 'soft threshold') function: $P(y=1 \\mid x) = \\dfrac{e^{\\alpha+\\beta x}}{1 + e^{\\alpha+\\beta x}}$; multiple: $P = \\dfrac{e^{w^\\top x}}{1 + e^{w^\\top x}} \\triangleq \\theta(w^\\top x)$. 'Logistic' is not related to 'logic'.",
       "Inverse: $\\operatorname{logit}(P) = \\ln[P/(1 - P)] = w_0 + w_1 x_1 + \\dots + w_p x_p = w^\\top x$ (log odds). odds $= P/(1 - P) = e^{w^\\top x}$. Interpretation of $w_i$: association between $x_i$ and the log-odds adjusted for the other $x$s, i.e. the increase in log-odds for a one-unit increase in $x_i$ with the others held constant.",
       "Three types of linear machines (Abu-Mostafa): perceptron (hard threshold output), linear regression (real output), logistic regression ($h(x) = \\theta(s)$, $s = w^\\top x$ the 'risk score' signal; $h$ estimates the probability of $y = 1$).",
       "Objective by likelihood: assume data $(x_j, y_j)$, $y_j \\in \\{-1, +1\\}$, were generated i.i.d. with $P(y \\mid x) = f(x)$ for $y = +1$ and $1 - f(x)$ for $y = -1$ (the original idea of a 'generative model'); estimate $f$ by $h(x) = \\theta(w^\\top x)$. Likelihood of an instance: $P(y_j \\mid x_j) = h(x_j)$ if $y_j = +1$ and $1 - h(x_j)$ otherwise; since $\\theta(-s) = 1 - \\theta(s)$, $P(y_j \\mid x_j) = \\theta(y_j w^\\top x_j)$. It is a function of the weights $w$ (the model), not of the data.",
@@ -57,9 +57,9 @@ ML.summaries[3] = {
     ]},
     { title: "3.7 Multi-category logistic regression and softmax", points: [
       "Binary logistic regression classifier: weighted sum then logistic function then compare with a threshold. For multiclass: weighted sums then compare among peers (max) then class. Problem of max: outputs are no longer probabilities summing to 1.",
-      "SoftMax (normalised exponential function) replaces max: $P(y = j \\mid x) = \\dfrac{e^{w_j \\cdot x}}{\\sum_{k=1}^{K} e^{w_k \\cdot x}}$, $j = 1, \\dots, K$. The binary logistic function is the two-class special case. (Lecturer's note: many random names in ML.)",
+      "SoftMax (normalised exponential function) replaces max: $P(y = j \\mid x) = \\dfrac{e^{w_j \\cdot x}}{\\sum_{k=1}^{K} e^{w_k \\cdot x}}$, $j = 1, \\dots, K$. The binary logistic function is the two-class special case.",
       "Cross-entropy loss as objective: loss $= -\\frac{1}{N} \\sum_i \\sum_j y_{i,j} \\log p_{i,j}$, where $p_{i,j}$ is the output probability of sample $i$ being class $j$ and $y_{i,j}$ the indicator of the correct class; this is the negative log-likelihood of the model for the samples, minimised by gradient descent.",
-      "Summary of the lecture: linear regression and OLS, FLD, perceptron, MSE classifier (Adaline), logistic regression, multi-class linear machines, softmax and cross-entropy, gradient descent, likelihood, and the basic framework of machine learning (model, data, objective, algorithm). Homework 2: FLD study, logistic regression on ICU survival prediction."
+      "Summary of the lecture: linear regression and OLS, FLD, perceptron, MSE classifier (Adaline), logistic regression, multi-class linear machines, softmax and cross-entropy, gradient descent, likelihood, and the basic framework of machine learning (model, data, objective, algorithm)."
     ]}
   ],
   formulas: [

@@ -1,11 +1,7 @@
 // Lecture 4 summary — Nonlinear Classifiers and Nearest Neighbor Methods
 ML.summaries[4] = {
-  overview: "Turns from linear to nonlinear classifiers: quadratic discriminant analysis, piecewise linear classifiers, and then the extreme (laziest) piecewise-linear case, nearest neighbor (NN) and $k$-NN classification. Covers distance metrics, the choice of $k$, the asymptotic error bounds of NN versus the Bayes error, fast and reduced-storage variants (Branch-Bound search, editing, condensing) and the curse of dimensionality. The lecture opens with the course end-of-class goals and a self-assessment of skill levels.",
+  overview: "Turns from linear to nonlinear classifiers: quadratic discriminant analysis, piecewise linear classifiers, and then the extreme (laziest) piecewise-linear case, nearest neighbor (NN) and $k$-NN classification. Covers distance metrics, the choice of $k$, the asymptotic error bounds of NN versus the Bayes error, fast and reduced-storage variants (Branch-Bound search, editing, condensing) and the curse of dimensionality.",
   sections: [
-    { title: "4.0 Course goals and self-assessment", points: [
-      "Skill levels used for self-assessment: A1 beginner, A2 basic user (apply simple concepts with guidance), B1 independent user (small problems with some autonomy), B2 proficient (apply to real-world problems and evaluate), C1 expert (design, implement, critically assess ML approaches), C2 mastery (innovate, teach, extend). Areas: mathematical foundations, basic ML concepts and methods, practical/computational skills, application and critical assessment, effective and critical use of AI tools.",
-      "End-of-class goals: understand key ML concepts; understand ideas of major methods, their strengths, weaknesses and typical scenarios; know the basic principles and use of major methods; given a real-world problem, judge whether it can be formulated as an ML task, choose/propose/develop a method, design and implement experiments and evaluate; be aware of open questions and trends; use AI effectively and critically for studying ML."
-    ]},
     { title: "4.1 Quadratic classifiers", points: [
       "Quadratic functions are perhaps the simplest nonlinear functions. Quadratic discriminant analysis (QDA): $g_i(x) = k_i^2 - (x - \\hat{m}_i)^\\top \\hat{\\Sigma}_i^{-1} (x - \\hat{m}_i)$, $i = 1, \\dots, C$, with class mean $\\hat{m}_i = \\frac{1}{N_i} \\sum_j x_j$ and covariance $\\hat{\\Sigma}_i = \\frac{1}{N_i - 1} \\sum_j (x_j - m_i)(x_j - m_i)^\\top$.",
       "Decision: class$(x) = \\arg\\max_i g_i(x)$.",
@@ -26,7 +22,7 @@ ML.summaries[4] = {
     { title: "4.3.2 Asymptotic errors of nearest neighbor methods", points: [
       "Question 3: how well does it work? For i.i.d. samples, the asymptotic ($N \\to \\infty$) error rate $P_1$ of NN compared with the Bayes error $P^*$ (the smallest possible error with known distributions) satisfies $P^* \\le P_1 \\le P^*\\left(2 - \\frac{c}{c-1} P^*\\right)$, where $c$ is the number of classes. Thus $P^* \\le P_1 \\le 2P^*$: NN is at worst twice the Bayes error.",
       "The same bounds hold for $k$-NN's asymptotic error $P_k$: $P^* \\le P_k \\le P^*\\left(2 - \\frac{c}{c-1} P^*\\right)$, or $P^* \\le P_k \\le 2P^*$; as $N \\to \\infty$ and $k$ increases (with $k \\ll N$), $P_k$ decreases (approaching $P^*$).",
-      "Lecturer's point: so easy and so good, no real 'learning' is needed, just memorise all training samples and compare. Challenges: may not work when $N$ is small, risky when data are noisy, huge memory and computation cost."
+      "So easy and so good, no real 'learning' is needed, just memorise all training samples and compare. Challenges: may not work when $N$ is small, risky when data are noisy, huge memory and computation cost."
     ]},
     { title: "4.3.3 Improved nearest neighbor methods", points: [
       "Challenges of NN: store all training samples (memory), compare with all samples (computation), and sensitivity to noisy data.",

@@ -3,7 +3,7 @@ ML.summaries[6] = {
   overview: "Introduces the support vector machine as a large-margin classifier: the optimal hyperplane and its Lagrangian dual, the soft-margin (generalized) optimal hyperplane, the kernel trick and Mercer's theorem for nonlinear SVMs, training algorithms, multi-class and regression extensions, and kernel machines. It then gives a brief outline of Vapnik's statistical learning theory (risk, ERM, VC dimension, generalization bound, SRM) explaining why a large margin is good, and closes with regularization methods ($L_0$, $L_1$/Lasso, $L_2$, $L_q$, elastic net).",
   sections: [
     { title: "6.0 Motivation: which separating hyperplane is best?", points: [
-      "Review quiz: gradient descent is used by logistic regression and MLP (not FLD, which is closed form, nor nearest neighbor); nonlinear classification is possible with MLP and nearest neighbor; false that the perceptron finds the 'optimal' solution on separable data (it finds some solution).",
+      "Review: gradient descent is used by logistic regression and MLP (not FLD, which is closed form, nor nearest neighbor); nonlinear classification is possible with MLP and nearest neighbor; false that the perceptron finds the 'optimal' solution on separable data (it finds some solution).",
       "Perceptron minimises $J_P(\\alpha) = \\sum_{\\text{misclassified}} (-\\alpha^\\top y_j)$ and has many solutions in the solution region (hyperplanes A, B, C, D, E, F in the figure). Which one is best, and why? This leads to the large margin idea."
     ]},
     { title: "6.1 Large margin and the optimal hyperplane", points: [

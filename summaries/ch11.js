@@ -38,7 +38,7 @@ ML.summaries[11] = {
       "Standard example: the rain/sprinkler/wet-grass network, $P(G, S, R) = p(G \\mid S, R)P(S \\mid R)P(R)$.",
       "Probabilistic graphical models represent the joint distribution of a set of random variables with a graph: node = random variable, edge = conditional dependence, non-edge = conditional independence. Applications: computer vision, speech recognition, gene regulatory network inference.",
       "Learning tasks: parameter learning (discrete: conditional probability tables; continuous: conditional Gaussian; by MLE or MAP; EM algorithm) and structure learning (structure specified by an expert, or optimisation and heuristic search).",
-      "Inference tasks: infer unobserved variables, e.g. 'what is the probability that it is raining given the grass is wet?'; $p(x_1 \\mid x_5) = p(x_1, x_5)/p(x_5) = \\sum_{x_2, x_3, x_4} p(x_1 \\dots x_5) / \\sum_{x_1 \\dots x_4} p(x_1 \\dots x_5)$. Exact inference: variable elimination (joint then marginal then conditional), clique tree propagation, recursive conditioning and AND/OR search. Approximate inference: importance sampling, MCMC simulation, belief propagation. (A short note on causality closes the lecture.) Homework 7: learn HMM/GM applications in a field of interest."
+      "Inference tasks: infer unobserved variables, e.g. 'what is the probability that it is raining given the grass is wet?'; $p(x_1 \\mid x_5) = p(x_1, x_5)/p(x_5) = \\sum_{x_2, x_3, x_4} p(x_1 \\dots x_5) / \\sum_{x_1 \\dots x_4} p(x_1 \\dots x_5)$. Exact inference: variable elimination (joint then marginal then conditional), clique tree propagation, recursive conditioning and AND/OR search. Approximate inference: importance sampling, MCMC simulation, belief propagation."
     ]}
   ],
   formulas: [

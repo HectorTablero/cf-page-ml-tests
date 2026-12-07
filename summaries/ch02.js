@@ -54,8 +54,7 @@ ML.summaries[2] = {
       "Permutation test for ML performance: (1) apply the machine on the true data; (2) shuffle the class labels, let the machine learn on the permuted data as if real and record performance; repeat for a predefined number of rounds; (3) compare true-data performance with the permuted-data distribution to get the p-value."
     ]},
     { title: "2.6 Discussion", points: [
-      "Competition scenario: task, data and assessment are pre-defined and the goal is to show 'I'm better'. Real-world scenario: the task must be defined, data collected and assessment experiments designed; the goal is to solve real-world problems.",
-      "Homework 1: weekly summary, set up AI tools and Python, sign the ICF and baseline self-assessment, AI-assisted exercise on classification metrics and prevalence in decision making."
+      "Competition scenario: task, data and assessment are pre-defined and the goal is to show 'I'm better'. Real-world scenario: the task must be defined, data collected and assessment experiments designed; the goal is to solve real-world problems."
     ]}
   ],
   formulas: [

@@ -4,7 +4,7 @@ ML.summaries[12] = {
   sections: [
     { title: "12.0 Why dimensionality reduction; unsupervised learning", points: [
       "Question: what are the relations of the samples in a high-dimensional space? Reasons for dimensionality reduction: (1) computational considerations; (2) finding the true underlying information (subspace, manifold, ...); (3) visualization of the data, i.e. of relations among samples.",
-      "Unsupervised learning: a learning machine observes data from a system and aims at discovering properties such as density, sub-models (clusters) and structures in the data. Opening discussion: what is shared by Part I and Part II of the course, and what is their basic difference?"
+      "Unsupervised learning: a learning machine observes data from a system and aims at discovering properties such as density, sub-models (clusters) and structures in the data."
     ]},
     { title: "12.1 Principal Component Analysis (PCA)", points: [
       "Origin: K. Pearson (1901), 'On lines and planes of closest fit to systems of points in space'; the variance-based formulation is by Hotelling (1933).",
@@ -57,7 +57,7 @@ ML.summaries[12] = {
     ]},
     { title: "12.7 Discussion", points: [
       "Goal: find meaningful representations of high-D data in a low-D space for visualization (of underlying relations), for classification or clustering, and for understanding underlying structure and relations in the data.",
-      "Always try to see the data before and beyond computing, but do not be fooled by the idiom 'seeing is believing'. Homework 8: weekly summary; use t-SNE or UMAP on MNIST and compare with a PCA plot; advanced: learn the math of UMAP."
+      "Always try to see the data before and beyond computing, but do not be fooled by the idiom 'seeing is believing'."
     ]}
   ],
   formulas: [

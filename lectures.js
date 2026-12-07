@@ -21,7 +21,10 @@ window.ML = {
     { ch: 16, title: "Starting of Deep Neural Networks", date: "2026-11-10" },
     { ch: 17, title: "Convolutional Neural Networks", date: "2026-11-10" },
     { ch: 18, title: "RNN & LSTM", date: "2026-11-23" },
-    { ch: 19, title: "Language Models, Transformers & GPTs", date: "2026-11-24" }
+    { ch: 19, title: "Language Models, Transformers & GPTs", date: "2026-11-24" },
+    { ch: 20, title: "Reinforcement Learning", date: "2026-12-07" },
+    { ch: 21, title: "Generative Models: VAE, GAN and Diffusion", date: "2026-12-07" },
+    { ch: 22, title: "Vision and Multi-modal Models", date: "2026-12-08" }
   ],
   // Filled by the lecture files:
   //   ML.questions[N] = { easy: [...], medium: [...], hard: [...] }
