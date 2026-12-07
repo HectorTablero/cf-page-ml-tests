@@ -27,6 +27,8 @@
 }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
+/* keep the scrollbar's space reserved so short views (no scrollbar) don't shift sideways */
+html { scrollbar-gutter: stable; }
 body {
   margin: 0; color: var(--graphite); font: 400 16px/1.5 var(--f-form);
   background-color: var(--desk);
@@ -83,7 +85,34 @@ h1 { font: 800 clamp(36px, 6.5vw, 52px)/1.02 var(--f-form); letter-spacing: -0.0
 .choice { position: relative; display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-weight: 500; min-width: 0; }
 .checks .choice { align-items: flex-start; }
 .checks .choice .bub { margin-top: 2px; }
-select { background: var(--paper); border: 1.5px solid var(--print-faint); border-radius: 4px; padding: 8px 10px; font-weight: 500; max-width: 100%; }
+/* selects: printed box with an OMR-blue chevron. Browsers with customizable select (base-select)
+   also get a styled option list; others keep their native list. */
+select {
+  appearance: none; max-width: 100%; cursor: pointer;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%231d4f91' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 8px;
+  border: 1.5px solid var(--print-faint); border-radius: 4px; padding: 9px 38px 9px 12px; font-weight: 500;
+}
+select:hover { border-color: var(--print); }
+@supports (appearance: base-select) {
+  select:open { border-color: var(--print); }
+  html:has(select:open) { overflow: hidden; }
+  select, ::picker(select) { appearance: base-select; }
+  select::picker-icon { display: none; }
+  /* the list opens over the box, downward, or upward when there is more room above; it never
+     runs past the viewport (12px clear of its edge), and the page doesn't scroll while it is open */
+  ::picker(select) {
+    position-area: span-block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: most-block-size;
+    margin: 0 0 12px; max-height: calc(100% - 12px); max-width: calc(100vw - 24px);
+    padding: 4px; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--paper); border: 1.5px solid var(--print); border-radius: 4px;
+    box-shadow: 0 1px 2px var(--shadow), 0 16px 30px -18px var(--shadow);
+  }
+  select option { padding: 8px 10px; border-radius: 3px; font-weight: 500; gap: 8px; }
+  select option::checkmark { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--graphite); order: 1; margin-left: auto; }
+  select option:not(:checked)::checkmark { visibility: hidden; }
+  select option:hover, select option:focus-visible { background: var(--print-wash); color: var(--print); outline: none; }
+  select option:checked { font-weight: 700; }
+}
 .write { width: 100%; max-width: 24rem; border: 0; border-bottom: 1.5px solid var(--print); border-radius: 0; background: transparent; padding: 4px 2px; font: italic 400 18px var(--f-read); }
 .write::placeholder { color: var(--graphite-soft); opacity: .75; }
 .fhint { grid-column: 2; font: italic 14px/1.45 var(--f-read); color: var(--graphite-soft); }
@@ -187,6 +216,12 @@ mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
 
 .review-foot { padding: 20px 24px 28px; border-top: 3px double var(--print); }
 
+/* unfinished exam */
+.resume-body { padding: 16px 24px 20px; display: grid; gap: 6px; }
+.resume-what { font-weight: 700; font-size: 17px; }
+.resume-how { font: italic 16px/1.5 var(--f-read); color: var(--graphite-soft); margin-bottom: 10px; }
+@media (max-width: 560px) { .resume-body { padding-inline: 18px; } }
+
 /* past results */
 .pastlist { list-style: none; margin: 0; padding: 0; }
 .pastlist li + li { border-top: 1px solid var(--print-faint); }
@@ -267,6 +302,17 @@ mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
       <h1>Mock exams</h1>
       <p class="lede">Seeded practice tests from the lecture slides. Afterwards you get a note listing the questions you missed, ready to paste into Claude for explanations.</p>
     </div>
+    <div class="sheet" id="resumeCard" hidden>
+      <div class="form-head rule"><h2>Unfinished exam</h2><p id="resumeWhen"></p></div>
+      <div class="resume-body">
+        <p class="resume-what" id="resumeWhat"></p>
+        <p class="resume-how" id="resumeHow"></p>
+        <div class="row-actions">
+          <button type="button" class="btn" id="resumeBtn">Continue exam</button>
+          <button type="button" class="btn quiet" id="discardBtn">Discard it</button>
+        </div>
+      </div>
+    </div>
     <form id="setupForm" class="sheet scan" novalidate>
       <div class="form-head rule"><h2>New exam</h2></div>
       <div class="frow">
@@ -297,7 +343,7 @@ mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
       </div>
       <div class="frow">
         <label class="flabel" for="count">Questions</label>
-        <select id="count" style="width:6rem"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
+        <select id="count" style="min-width:7.5rem"><option selected>10</option></select>
       </div>
       <div class="frow">
         <label class="flabel" for="seed">Seed</label>
@@ -428,6 +474,11 @@ const fmtTime = iso => new Date(iso).toLocaleString("en-GB", { day: "numeric", m
 const HISTORY_KEY = "mlMockExams.history";
 function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch (e) { return []; } }
 function saveHistory(h) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 200))); return true; } catch (e) { return false; } }
+// The exam being answered is kept too (a snapshot of its questions plus the marks so far),
+// so a refresh or a later visit can pick it up again. Cleared on submit, Quit or Discard.
+const ONGOING_KEY = "mlMockExams.ongoing";
+function loadOngoing() { try { return JSON.parse(localStorage.getItem(ONGOING_KEY)); } catch (e) { return null; } }
+function saveOngoing(o) { try { o ? localStorage.setItem(ONGOING_KEY, JSON.stringify(o)) : localStorage.removeItem(ONGOING_KEY); } catch (e) {} }
 
 // Typeset math in freshly rendered content. Before MathJax has loaded this is a no-op:
 // its first pass over the page picks the content up. Offline, the LaTeX source shows as typed.
@@ -492,19 +543,34 @@ function titleOf(c) {
 const subOf = c => `${LEVELS[c.lv][1]}, ${c.n} question${c.n > 1 ? "s" : ""}`;
 
 /* ---------- setup ---------- */
+const COUNTS = [5, 10, 15, 20, 30, 50, 75, 100];
 function readSetup() {
   const mode = document.querySelector("input[name=mode]:checked").value;
-  const chs = mode === "single" ? [+$("chSelect").value]
-    : [...document.querySelectorAll("#chChecks input:checked")].map(x => +x.value);
-  return { mode, chs, lv: document.querySelector("input[name=lv]:checked").value, n: +$("count").value };
+  const chs = (mode === "single" ? [+$("chSelect").value]
+    : [...document.querySelectorAll("#chChecks input:checked")].map(x => +x.value)).filter(ch => ALL.includes(ch));
+  const lv = document.querySelector("input[name=lv]:checked").value;
+  const size = chs.reduce((t, ch) => t + questions(ch, lv).length, 0);
+  const c = $("count").value;
+  return { mode, chs, lv, size, n: c === "all" ? size : Math.min(+c, size) };
+}
+// The count options follow the pool: every preset smaller than the pool, then "All (N)".
+// The user's own pick is kept: if the new pool can't fill it the selection shows All, and it
+// comes back once a bigger pool is chosen again.
+let wantCount = "10";
+$("count").addEventListener("change", e => { wantCount = e.target.value; });
+function fillCounts(size) {
+  const sel = $("count");
+  sel.textContent = "";
+  COUNTS.filter(n => n < size).forEach(n => { const o = el("option", null, n); o.value = n; sel.append(o); });
+  const all = el("option", null, `All (${size})`); all.value = "all"; sel.append(all);
+  sel.value = COUNTS.includes(+wantCount) && +wantCount < size ? wantCount : "all";
 }
 function refreshSetup() {
   const s = readSetup();
   $("singleRow").hidden = s.mode !== "single";
   $("comboRow").hidden = s.mode === "single";
-  const size = s.chs.reduce((t, ch) => t + questions(ch, s.lv).length, 0);
-  $("poolInfo").textContent = !s.chs.length ? "Pick at least one lecture."
-    : `${size} questions in this pool` + (size < s.n ? `, so the exam will have ${size}.` : ".");
+  fillCounts(s.size);
+  $("poolInfo").textContent = !s.chs.length ? "Pick at least one lecture." : `${s.size} questions in this pool.`;
 }
 function showErr(msg) { $("setupErr").textContent = msg; $("setupErr").hidden = false; }
 
@@ -523,6 +589,7 @@ $("noneBtn").onclick = () => { document.querySelectorAll("#chChecks input").forE
 
 /* ---------- views ---------- */
 function show(view) {
+  if (view === "setup") showResume();
   [["setupView", "setup"], ["examView", "exam"], ["pastView", "past"], ["sumView", "sum"]].forEach(([id, v]) => $(id).hidden = view !== v);
   const tab = view === "sum" ? "tabSum" : view === "past" || (view === "exam" && cur && cur.past) ? "tabPast" : "tabExam";
   ["tabExam", "tabPast", "tabSum"].forEach(t => $(t).setAttribute("aria-current", t === tab ? "page" : "false"));
@@ -532,6 +599,27 @@ function show(view) {
 // "exam" while an exam is being answered, so the tab and home button lead back to it instead of discarding it
 let examPane = "setup";
 function goHome() { if (examPane === "setup") { $("seed").value = ""; refreshSetup(); } show(examPane); }
+// Offer the saved unfinished exam (if any) on the main page.
+function showResume() {
+  const o = loadOngoing();
+  $("resumeCard").hidden = !o;
+  if (!o) return;
+  const done = o.picks.filter(p => p.length).length;
+  $("resumeWhen").textContent = `Started ${fmtTime(o.at)}`;
+  $("resumeWhat").textContent = titleOf(o.cfg);
+  $("resumeHow").textContent = `${subOf(o.cfg)}. ${done} of ${o.qs.length} answered. Exam code ${o.code}`;
+}
+$("resumeBtn").onclick = () => {
+  const o = loadOngoing();
+  if (!o) return showResume();
+  render(o.cfg, o.qs, o.code, null);
+  cur.at = o.at;
+  o.picks.forEach((p, i) => p.forEach(j => { const x = $(`q${i}o${j}`); if (x) x.checked = true; }));
+  examPane = "exam";
+  updateProgress();
+  show("exam");
+};
+$("discardBtn").onclick = () => { saveOngoing(null); showResume(); };
 document.querySelectorAll(".js-home").forEach(b => b.onclick = goHome);
 document.querySelectorAll(".js-past").forEach(b => b.onclick = () => { renderPast(); show("past"); });
 $("tabExam").onclick = goHome;
@@ -559,9 +647,15 @@ function start(cfg) {
   const qs = build(cfg);
   cfg = { chs: cfg.chs, lv: cfg.lv, n: qs.length, seed: cfg.seed };
   render(cfg, qs, codeOf(cfg), null);
+  cur.at = new Date().toISOString();
+  storeProgress();
   examPane = "exam";
   updateProgress();
   show("exam");
+}
+function storeProgress() {
+  if (!cur || cur.past || $("qList").classList.contains("graded")) return;
+  saveOngoing({ at: cur.at, code: cur.code, cfg: cur.cfg, qs: cur.qs, picks: cur.qs.map((_, i) => picks(i)) });
 }
 // Open a saved result: rebuild its sheet from the snapshot, refill the answers, grade without saving again.
 function openPast(rec) {
@@ -608,7 +702,7 @@ function updateProgress() {
   const done = cur.qs.filter((_, i) => picks(i).length).length;
   $("progress").textContent = `${done} of ${cur.qs.length} answered`;
 }
-$("qList").addEventListener("change", () => { updateProgress(); $("submitWarn").hidden = true; warned = false; });
+$("qList").addEventListener("change", () => { updateProgress(); storeProgress(); $("submitWarn").hidden = true; warned = false; });
 
 $("submitBtn").onclick = () => {
   if ($("qList").classList.contains("graded")) return;
@@ -621,7 +715,7 @@ $("submitBtn").onclick = () => {
   }
   grade(true);
 };
-$("quitBtn").onclick = () => { examPane = "setup"; goHome(); };
+$("quitBtn").onclick = () => { saveOngoing(null); examPane = "setup"; goHome(); };
 
 function grade(save) {
   const wrong = [], perCh = {};
@@ -645,6 +739,7 @@ function grade(save) {
     li.querySelector(".qbody").append(v);
   });
   const n = cur.qs.length;
+  if (save) saveOngoing(null);
   if (save) saved = saveHistory([{ at: new Date().toISOString(), code: cur.code, cfg: cur.cfg, score, n,
     qs: cur.qs.map((q, i) => ({ id: q.id, ch: q.ch, lv: q.lv, q: q.q, multi: q.multi, opts: q.opts, picked: picks(i) })) }, ...loadHistory()]);
   $("qList").classList.add("graded");
@@ -806,7 +901,7 @@ Promise.all(LECS.flatMap(l => [load(`questions/ch${pad(l.ch)}.js`), load(`summar
     $("lecNav").append(b);
   });
   if (!ALL.length) showErr("No question files were found. Keep the questions folder next to index.html.");
-  else refreshSetup();
+  else { refreshSetup(); showResume(); }
 });
 </script>
 </body>
