@@ -344,6 +344,13 @@ mjx-container[jax="SVG"] > svg { max-width: 100%; height: auto; }
         </div>
       </div>
       <div class="frow">
+        <span class="flabel" id="coreLbl">Content</span>
+        <div class="choices" role="group" aria-labelledby="coreLbl">
+          <label class="choice"><input type="checkbox" id="core" aria-describedby="coreHint"><span class="bub" data-l=""></span>Exclude advanced content</label>
+        </div>
+        <p class="fhint" id="coreHint">Leaves out what is unlikely to be in the exam: the grey mountain slides, heavy maths or calculator work, and recall of names, dates and benchmark figures.</p>
+      </div>
+      <div class="frow">
         <label class="flabel" for="count">Questions</label>
         <select id="count" style="min-width:7.5rem"><option selected>10</option></select>
       </div>
@@ -498,11 +505,12 @@ function load(src) {
 }
 
 /* ---------- exam building ---------- */
-function questions(ch, lv) {
+// core: leave out questions tagged x (advanced or off-exam, see lectures.js). IDs keep their full-list position.
+function questions(ch, lv, core) {
   const out = [];
   for (const L of lv === "X" ? ["E", "M", "H"] : [lv])
     (ML.questions[ch][LEVELS[L][0]] || []).forEach((q, i) =>
-      out.push({ ...q, ch, lv: L, id: `C${ch}-${L}${pad(i + 1)}` }));
+      core && q.x || out.push({ ...q, ch, lv: L, id: `C${ch}-${L}${pad(i + 1)}` }));
   return out;
 }
 // mulberry32: small seeded PRNG so a seed always rebuilds the same exam
@@ -521,28 +529,29 @@ function shuffle(arr, r) {
 // Round-robin across lectures so a combined exam covers each one evenly.
 function build(cfg) {
   const r = rng(cfg.seed);
-  const groups = shuffle(cfg.chs.map(ch => shuffle(questions(ch, cfg.lv), r)), r);
+  const groups = shuffle(cfg.chs.map(ch => shuffle(questions(ch, cfg.lv, cfg.core), r)), r);
   const picked = [];
   while (picked.length < cfg.n && groups.some(g => g.length))
     for (const g of groups) if (g.length && picked.length < cfg.n) picked.push(g.pop());
   return shuffle(picked, r).map(q => {
     const opts = shuffle(q.o.map(t => ({ t: t.replace(/^\*/, ""), ok: t.startsWith("*") })), r);
+    if (opts.some(o => o.t === "True")) opts.sort((a, b) => b.t.localeCompare(a.t)); // always True, then False
     return { ...q, opts, multi: !!q.m || opts.filter(o => o.ok).length > 1 };
   });
 }
-function codeOf(c) { return `${c.chs.length === ALL.length ? "ALL" : c.chs.join(".")}-${c.lv}-${c.n}-${c.seed}`; }
+function codeOf(c) { return `${c.chs.length === ALL.length ? "ALL" : c.chs.join(".")}-${c.lv}-${c.n}-${c.seed}${c.core ? "-CORE" : ""}`; }
 function parseCode(s) {
-  const m = s.trim().toUpperCase().match(/^(ALL|\d+(?:\.\d+)*)-([EMHX])-(\d+)-(\d+)$/);
+  const m = s.trim().toUpperCase().match(/^(ALL|\d+(?:\.\d+)*)-([EMHX])-(\d+)-(\d+)(-CORE)?$/);
   if (!m) return null;
   const chs = m[1] === "ALL" ? ALL.slice() : [...new Set(m[1].split(".").map(Number))].sort((a, b) => a - b);
   if (chs.some(c => !ALL.includes(c)) || +m[3] < 1) return null;
-  return { chs, lv: m[2], n: +m[3], seed: +m[4] };
+  return { chs, lv: m[2], n: +m[3], seed: +m[4], core: !!m[5] };
 }
 function titleOf(c) {
   if (c.chs.length === 1) return `Lecture ${c.chs[0]}: ${BY[c.chs[0]].title}`;
   return c.chs.length === ALL.length ? "Combined exam: all lectures" : `Combined exam: lectures ${andList(c.chs)}`;
 }
-const subOf = c => `${LEVELS[c.lv][1]}, ${c.n} question${c.n > 1 ? "s" : ""}`;
+const subOf = c => `${LEVELS[c.lv][1]}, ${c.n} question${c.n > 1 ? "s" : ""}${c.core ? ", advanced content excluded" : ""}`;
 
 /* ---------- setup ---------- */
 const COUNTS = [5, 10, 15, 20, 30, 50, 75, 100];
@@ -551,9 +560,10 @@ function readSetup() {
   const chs = (mode === "single" ? [+$("chSelect").value]
     : [...document.querySelectorAll("#chChecks input:checked")].map(x => +x.value)).filter(ch => ALL.includes(ch));
   const lv = document.querySelector("input[name=lv]:checked").value;
-  const size = chs.reduce((t, ch) => t + questions(ch, lv).length, 0);
+  const core = $("core").checked;
+  const size = chs.reduce((t, ch) => t + questions(ch, lv, core).length, 0);
   const c = $("count").value;
-  return { mode, chs, lv, size, n: c === "all" ? size : Math.min(+c, size) };
+  return { mode, chs, lv, core, size, n: c === "all" ? size : Math.min(+c, size) };
 }
 // The count options follow the pool: every preset smaller than the pool, then "All (N)".
 // The user's own pick is kept: if the new pool can't fill it the selection shows All, and it
@@ -647,7 +657,7 @@ function seedGrid(seed) {
 
 function start(cfg) {
   const qs = build(cfg);
-  cfg = { chs: cfg.chs, lv: cfg.lv, n: qs.length, seed: cfg.seed };
+  cfg = { chs: cfg.chs, lv: cfg.lv, n: qs.length, seed: cfg.seed, core: !!cfg.core };
   render(cfg, qs, codeOf(cfg), null);
   cur.at = new Date().toISOString();
   storeProgress();

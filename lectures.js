@@ -30,9 +30,11 @@ window.ML = {
   //   ML.questions[N] = { easy: [...], medium: [...], hard: [...] }
   //   ML.summaries[N] = { overview, sections, formulas, terms, takeaways }
   // Question: { q: "text", o: ["*correct option", "wrong option", ...], m: 1 }
-  //   - Prefix correct options with "*". Options are shuffled for every exam.
+  //   - Prefix correct options with "*". Options are shuffled for every exam, except True/False.
   //   - Two or more "*" options make a "select all that apply" question.
   //   - m: 1 shows "select all that apply" even when only one option is correct.
+  //   - x: "adv" (needs a grey mountain slide), x: "math" (calculator work, derivations, long formulas)
+  //     or x: "off" (names, dates, benchmark figures, anecdotes) marks a question that "Exclude advanced content" leaves out. No x means exam content.
   //   - IDs such as C3-H07 come from list position, so append new questions at the end.
   questions: {},
   summaries: {}
